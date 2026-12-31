@@ -1,0 +1,511 @@
+#include "mbed.h"
+#include "uLCD.hpp"              // Custom uLCD library for display
+#include "mpr121.h"              // Capacitive keypad driver (MPR121)
+#include "SDBlockDevice.h"       // Interface for SD card hardware
+#include "FATFileSystem.h"       // Filesystem support for SD card
+#include <cstdio>
+#include "rtos.h"
+
+// === Peripherals ===
+I2C i2c(p28, p27);                      // I2C bus for MPR121 keypad
+Mpr121 keypad(&i2c, Mpr121::ADD_VSS);   // Keypad object using I2C
+uLCD lcd(p9, p10, p11, uLCD::BAUD_115200); // LCD screen for visuals
+AnalogOut speaker(p18);                // DAC output for audio
+
+// SD card and filesystem setup
+SDBlockDevice sd(p5, p6, p7, p8);
+FATFileSystem fs("sd");
+
+// Onboard LEDs used for visual feedback
+DigitalOut led1(LED1);
+DigitalOut led2(LED2);
+DigitalOut led3(LED3);
+DigitalOut led4(LED4);
+
+// Button and directional switch inputs
+DigitalIn exitButton(p21, PullUp); // Button to exit current mode
+DigitalIn navUp(p16);       // Navigation switch Up
+DigitalIn navDown(p15);     // Navigation switch Down
+DigitalIn navLeft(p14);     // Navigation switch Left
+DigitalIn navRight(p12);    // Navigation switch Right
+
+// === Constants ===
+#define TOTAL_KEYS 12
+#define WAV_HEADER_SIZE 44  // Bytes to skip in a WAV file
+#define SAMPLE_RATE 8000  // Sample rate for WAV playback
+#define ARROW_HEIGHT 10  // Height of arrows on the screen
+
+// === Note Frequencies ===
+float noteFreqs[TOTAL_KEYS] = {
+    261.63, 277.18, 293.66, 311.13, 329.63, 349.23,
+    369.99, 392.00, 415.30, 440.00, 466.16, 493.88
+};
+
+// === Note Colors ===
+int noteColors[TOTAL_KEYS] = {
+    0xFF0000, 0xFF6600, 0xFFFF00, 0x66FF00, 0x0FFF00, 0x00FF66,
+    0x00FFFF, 0x0066FF, 0x0000FF, 0x6600FF, 0xCC00FF, 0xFF00CC
+};
+
+// === Game Modes ===
+enum GameMode { MEMORY, FREE_PLAY };
+GameMode currentMode = MEMORY;
+
+// === Song Struct ===
+struct Song {
+    const char* name;
+    const char* wav_path;
+    const int* notes;
+    int note_count;
+};
+
+// === Note Arrays ===
+const int NGGYU[] = {9, 11, 2, 11, 6, 6, 4, 11}; // Never Gonna Give You Up by Rick Astley
+const int BEATIT[] = {4, 4, 4, 9, 4, 6, 6, 9, 2, 2};  // Beat It by Micheal Jackson
+
+Song songs[] = {
+    {"NGGYU", "/sd/NGGYU.wav", NGGYU, sizeof(NGGYU)/sizeof(int)},
+    {"BEAT IT", "/sd/BEATIT.wav", BEATIT, sizeof(BEATIT)/sizeof(int)}
+};
+
+const int NUM_SONGS = sizeof(songs)/sizeof(Song);
+
+// === Play WAV ===
+void playWavFile(const char* filename) {
+    FILE* wav = fopen(filename, "rb");
+    if (!wav) {
+        lcd.cls();
+        lcd.printf("Failed to open\n%s", filename);
+        return;
+    }
+
+    fseek(wav, WAV_HEADER_SIZE, SEEK_SET);
+    char buffer[512];
+    int period = 1000000 / SAMPLE_RATE;
+
+    while (!feof(wav)) {
+        size_t bytesRead = fread(buffer, 1, sizeof(buffer), wav);
+        for (size_t i = 0; i < bytesRead; i++) {
+            float duty = buffer[i] / 255.0f;
+            speaker = duty;
+            wait_us(period);
+        }
+    }
+
+    speaker = 0.0f;
+    fclose(wav);
+}
+
+// === LED Notes Light ==
+void showLEDs(int noteIndex) {
+    // Binary representation of noteIndex drives LED states
+    led1 = (noteIndex >> 0) & 1;
+    led2 = (noteIndex >> 1) & 1;
+    led3 = (noteIndex >> 2) & 1;
+    led4 = (noteIndex >> 3) & 1;
+}
+
+// === Note Player ===
+void playNote(int noteIndex, float duration = 0.5f) {
+    float freq = noteFreqs[noteIndex];
+    int period = 1000000 / freq;
+
+    for (int i = 0; i < duration * freq; i++) {
+        speaker = 0.5f;
+        wait_us(period / 2);
+        speaker = 0.0f;
+        wait_us(period / 2);
+    }
+
+    speaker = 0.0f;
+    ThisThread::sleep_for(100ms);
+}
+
+// === Keypad Input ===
+int waitForKeyPress() {
+    while (true) {
+        int value = keypad.read(0x00) | (keypad.read(0x01) << 8);
+        for (int i = 0; i < TOTAL_KEYS; i++) {
+            if ((value >> i) & 0x1) {
+                while ((keypad.read(0x00) | (keypad.read(0x01) << 8)) & (1 << i)) {
+                    ThisThread::sleep_for(10ms); // Debounce
+                }
+                return i;
+            }
+        }
+        ThisThread::sleep_for(10ms);
+    }
+}
+
+// === Menu Screen ===
+int selectSong() {
+    int selection = 0;
+
+    while (true) {
+        lcd.cls();
+        lcd.printf("Select Song:\n");
+        for (int i = 0; i < NUM_SONGS; i++) {
+            lcd.printf("%d: %s\n", i, songs[i].name);
+        }
+        lcd.printf("Tap key [0-%d]", NUM_SONGS - 1);
+
+        int key = waitForKeyPress();
+        if (key >= 0 && key < NUM_SONGS) {
+            return key;
+        }
+
+        lcd.cls();
+        lcd.printf("Invalid\nTry again");
+        ThisThread::sleep_for(1s);
+    }
+}
+
+// === Menu Display ===
+int selectMode() {
+    int selection = 0;
+    while (true) {
+        lcd.cls();
+        lcd.printf("Select Mode:\n1. Game Mode\n2. Free Play\n3. DDR Game");
+
+        // Check for user selection
+        int key = waitForKeyPress();
+        if (key == 0) {  // Game Mode
+            return 1;
+        } else if (key == 1) {  // Free Play
+            return 2;
+        } else if (key == 2) {  // DDR Game
+            return 3;
+        }
+    }
+}
+
+// === Never Gonna Give You Up Animation === 
+void nggyuAnimation(float duration) {
+    Timer t;
+    t.start();
+    while (t.read() < duration) { // pinkish heart pulse
+        for (int r = 5; r <= 30; r += 5) {
+            lcd.cls();
+            int cx = 64, cy = 64;
+            lcd.drawCircleFilled(cx, cy, r, 0xFF69B4); 
+            ThisThread::sleep_for(100ms);
+        }
+        for (int r = 30; r >= 5; r -= 5) {
+            lcd.cls();
+            int cx = 64, cy = 64;
+            lcd.drawCircleFilled(cx, cy, r, 0xFF69B4);
+            ThisThread::sleep_for(100ms);
+        }
+    }
+    t.stop();
+}
+
+// === Beat It Animation === 
+void beatitAnimation(float duration) {
+    Timer t;
+    t.start();
+    while (t.read() < duration) { // Strobe Lights
+        lcd.cls();
+        for (int y = 0; y < 128; y += 10) {
+            lcd.drawRectangleFilled(0, y, 127, y + 5, 0xFFFFFF); // white bars
+            ThisThread::sleep_for(50ms);
+        }
+        lcd.cls();
+        for (int y = 0; y < 128; y += 10) {
+            lcd.drawRectangleFilled(0, y, 127, y + 5, 0x0000FF); // blue bars
+            ThisThread::sleep_for(50ms);
+        }
+    }
+    t.stop();
+}
+
+// === Free Note Playing ===
+void freePlayMode() {
+    lcd.cls();
+    lcd.printf("Free Play Mode\nTap notes!");
+
+    while (!exitButton.read() == 0) {  // Wait until button is pressed
+        int value = keypad.read(0x00) | (keypad.read(0x01) << 8);
+        for (int i = 0; i < TOTAL_KEYS; i++) {
+            if ((value >> i) & 0x1) {
+                // Show feedback
+                lcd.cls();
+                lcd.drawRectangleFilled(0, 0, 127, 127, noteColors[i]);
+                lcd.locate(4, 7);
+                lcd.printf("Note: %d", i);
+
+                showLEDs(i);
+                playNote(i);
+                led1 = led2 = led3 = led4 = 0;
+
+                // Wait for key release before allowing next note
+                while ((keypad.read(0x00) | (keypad.read(0x01) << 8)) & (1 << i)) {
+                    ThisThread::sleep_for(10ms);
+                }
+            }
+        }
+        ThisThread::sleep_for(10ms);
+    }
+
+    lcd.cls();
+    lcd.printf("Exiting Free Play");
+    ThisThread::sleep_for(1s);
+}
+
+
+// === Game ===
+int memoryGame(const Song& song, int time, bool arcadeMode = false) {
+    int score = 0;
+
+    // === Show Note Numbers & Colors ===
+    lcd.cls();
+
+    ThisThread::sleep_for(6s); // Allow player to memorize
+    lcd.cls();
+    lcd.printf("Listen to:\n%s", song.name);
+    ThisThread::sleep_for(2s);
+
+    // === Play Song Sequence ===
+    for (int i = 0; i < song.note_count; i++) {
+        int note = song.notes[i];
+
+        // Show note color and number
+        lcd.cls();
+        lcd.drawRectangleFilled(0, 0, 127, 127, noteColors[note]);
+        lcd.locate(5, 7);
+        lcd.printf("Note: %d", note);
+
+        // Light up LEDs
+        showLEDs(note);
+
+        // Play note
+        playNote(note);
+        wait_us(time);
+
+        // Turn off LEDs after the note
+        led1 = led2 = led3 = led4 = 0;
+    }
+
+    // === Player Input ===
+    lcd.cls();
+    lcd.printf("Now your turn!");
+
+    for (int i = 0; i < song.note_count; i++) {
+        int key = waitForKeyPress();
+
+        // === Visual feedback ===
+        lcd.cls();
+        lcd.drawRectangleFilled(0, 0, 127, 127, noteColors[key]);
+        lcd.locate(4, 7);
+        lcd.printf("Pressed: %d", key);
+
+        // === LED feedback ===
+        showLEDs(key);
+
+        // === Play the note ===
+        playNote(key, 0.4f);
+
+        // === Reset LEDs ===
+        led1 = led2 = led3 = led4 = 0;
+
+        // === Scoring ===
+        if (key == song.notes[i]) {
+            lcd.printf("\nCorrect!");
+            score++;
+        } else {
+            lcd.printf("\nWrong!\nExpected: %d", song.notes[i]);
+        }
+
+        ThisThread::sleep_for(1s);
+    }
+
+    // === Final Score ===
+    lcd.cls();
+    lcd.printf("Score: %d/%d", score, song.note_count);
+    ThisThread::sleep_for(2s);
+
+    if (score == song.note_count && arcadeMode == false) {
+        lcd.cls();
+        lcd.printf("Perfect Score!\nPlaying %s...", song.name);
+        Thread musicThread;
+        musicThread.start([&song] {
+            playWavFile(song.wav_path);
+        });
+
+        if (song.name[0] == 'N') {
+            nggyuAnimation(15.0f);
+        } else {
+            beatitAnimation(15.0f);
+        }
+
+        musicThread.join();
+    }
+
+    return score;
+}
+
+// === DDR Arrow Display ===
+void displayArrow(int noteIndex) {
+    lcd.cls();
+    switch (noteIndex) {
+        case 0: case 1: case 2: 
+            lcd.locate(4, 0); lcd.printf("^"); break;
+        case 3: case 4: case 5: 
+            lcd.locate(4, 0); lcd.printf("v"); break;
+        case 6: case 7: case 8: 
+            lcd.locate(4, 0); lcd.printf("<"); break;
+        case 9: case 10: case 11: 
+            lcd.locate(4, 0); lcd.printf(">"); break;
+    }
+}
+
+// === DDR Game Mode ===
+int ddrGame(const Song& song, int time, bool arcadeMode = false) {
+    int score = 0;
+
+    lcd.cls();
+    lcd.printf("Now playing: %s", song.name);
+    ThisThread::sleep_for(2s);
+
+    for (int i = 0; i < song.note_count; i++) {
+        int note = song.notes[i];
+
+        // Display arrow and play note
+        displayArrow(note);
+        playNote(note);
+        ThisThread::sleep_for(200ms); // Give time for the player to react
+
+        // Start timer and wait for input
+        Timer timer;
+        timer.start();
+        bool inputCorrect = false;
+        bool inputReceived = false;
+
+        while (timer.read_ms() < time && !inputReceived) {
+            // Check each button and validate against expectedNote
+            if (navUp.read() == 0) {
+                inputCorrect = (note >= 0 && note <= 2);
+                inputReceived = true;
+            } else if (navDown.read() == 0) {
+                inputCorrect = (note >= 3 && note <= 5);
+                inputReceived = true;
+            } else if (navLeft.read() == 0) {
+                inputCorrect = (note >= 6 && note <= 8);
+                inputReceived = true;
+            } else if (navRight.read() == 0) {
+                inputCorrect = (note >= 9 && note <= 11);
+                inputReceived = true;
+            }
+
+            ThisThread::sleep_for(10ms); // avoid busy loop
+        }
+
+        // Show result
+        lcd.locate(0, 1);
+        if (inputCorrect) {
+            score++;
+            lcd.printf("Correct!");
+        } else {
+            lcd.printf("Wrong!");
+        }
+
+        ThisThread::sleep_for(1s);
+    }
+
+    // Show final score
+    lcd.cls();
+    lcd.printf("Final Score: %d/%d", score, song.note_count);
+    ThisThread::sleep_for(2s);
+
+    if (score == song.note_count && arcadeMode == false) {
+        lcd.cls();
+        lcd.printf("Perfect Score!\nPlaying %s...", song.name);
+        Thread musicThread;
+        musicThread.start([&song] {
+            playWavFile(song.wav_path);
+        });
+
+        if (song.name[0] == 'N') {
+            nggyuAnimation(15.0f);
+        } else {
+            beatitAnimation(15.0f);
+        }
+
+        musicThread.join();
+    }
+
+    return score;
+}
+
+// === Arcade Mode === 
+void arcadeMode() {
+    int totalScore = 0;
+    int maxScore = 0;
+    lcd.cls();
+    lcd.printf("~Arcade Mode~");
+    ThisThread::sleep_for(3s);
+
+    lcd.cls();
+    lcd.printf("Tap to Start");
+    waitForKeyPress();
+
+    //Memory Game and DDR Game with increasing difficulty
+    totalScore += memoryGame(songs[1], 2500000, true); maxScore += sizeof(BEATIT)/sizeof(int);
+    totalScore += ddrGame(songs[1], 3000, true); maxScore += sizeof(BEATIT)/sizeof(int);
+    totalScore += memoryGame(songs[0], 2500000, true); maxScore += sizeof(NGGYU)/sizeof(int);
+    totalScore += ddrGame(songs[0], 3000, true); maxScore += sizeof(NGGYU)/sizeof(int);
+    totalScore += memoryGame(songs[1], 1000000,  true); maxScore += sizeof(BEATIT)/sizeof(int);
+    totalScore += ddrGame(songs[1], 2000, true); maxScore += sizeof(BEATIT)/sizeof(int);
+    totalScore += memoryGame(songs[0], 1000000, true); maxScore += sizeof(NGGYU)/sizeof(int);
+    totalScore += ddrGame(songs[0], 2000, true); maxScore += sizeof(NGGYU)/sizeof(int);
+
+    lcd.cls();
+    lcd.printf("Arcade Done!\nScore: %d/%d", totalScore, maxScore);
+    ThisThread::sleep_for(3s);
+}
+
+// === Main ===
+int main() {
+    lcd.cls();
+    lcd.printf("Mounting SD...");
+    if (sd.init() != 0 || fs.mount(&sd) != 0) {
+        lcd.cls();
+        lcd.printf("SD Mount Failed!");
+        while (true);
+    }
+
+    lcd.cls();
+    lcd.printf("Magic Notes");
+    ThisThread::sleep_for(2s);
+
+    while (true) {
+        lcd.cls();
+        // Start Menu
+        lcd.locate(0, 0); lcd.printf("0: Game Mode");
+        lcd.locate(0, 1); lcd.printf("1: Free Play");
+        lcd.locate(0, 2); lcd.printf("2: DDR Style");
+        lcd.locate(0, 3); lcd.printf("3: Arcade Mode");
+        int key = waitForKeyPress();
+        int score = 0;
+
+        if (key == 0) {
+            int selected = selectSong();
+            memoryGame(songs[selected], 300, false);
+        } else if (key == 1) {
+            freePlayMode();
+        } else if (key == 2) {
+            int selected = selectSong();
+            ddrGame(songs[selected], 2000000, false);
+        } else if (key == 3) {
+            arcadeMode();
+        } else {
+            lcd.cls();
+            lcd.printf("Invalid\nTry again");
+            ThisThread::sleep_for(1s);
+        }
+
+        lcd.cls();
+        lcd.printf("Tap to continue");
+        waitForKeyPress();
+    }
+}

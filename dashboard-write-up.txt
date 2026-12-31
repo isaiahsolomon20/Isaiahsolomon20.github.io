@@ -1,0 +1,100 @@
+# NORP Project: Socioeconomic Inequality & Education Outcomes
+
+This project analyzes relationships between national income, digital access, and education outcomes (e.g., literacy) using open datasets and an interactive Streamlit dashboard. It emphasizes transparent, reproducible analytics and ethical interpretation (no causal overclaiming).
+
+## Features
+- Processed literacy + GDP per capita integration (World Bank style wide CSVs auto‑reshaped)
+- Interactive dashboard (Streamlit):
+  - GDP vs Literacy scatter with trendline
+  - Income group literacy distribution
+  - Time‑series country trend (wide - long auto melt)
+  - Compare countries within a single dataset (two selected countries over years)
+  - Compare two different datasets (schema‑agnostic metric comparison with country filtering)
+  - Reproducibility / provenance panel (run metadata + inequality gap summary)
+  - Server stop button (graceful termination from UI)
+- Robust CSV handling (aliases, wide format detection, fallback column synthesis)
+- Lightweight modeling & exploratory notebooks (EDA, clustering, regression prototypes)
+
+## Repository Structure
+```
+norp-education-inequality/
+│
+|── data/
+│   |── raw/                # Optional original inputs
+│   |── processed/          # Generated cleaned datasets
+├── notebooks/
+│   |── exploratory.ipynb   # EDA & visualization
+│   |── modeling.ipynb      # Basic modeling / clustering
+│   |── regional_analysis.ipynb # Regional literacy comparisons
+|   |── clustering.ipynb    # Country clustering analysis
+|   |── fairness_analysis.ipynb # Inequality gap evaluation
+|── src/
+│   |── data_ingest.py      # World Bank ingestion helpers
+│   |── data_clean.py       # Cleaning / normalization
+│   |── models.py           # Model stubs (regression/clustering)
+│   |── __init__.py         # Makes the 'src' importable as a package
+|── dashboard/
+│   |── app.py              # Streamlit application
+|── results/                
+|   |── figures             # Stores generated graphs and models
+|   |── metrics             # Run metadata
+|── tools/
+|   |── country_name_checks.py # Checks your CSV’s country names
+|── requirements.txt
+|── README.md
+```
+
+## Data Expectations
+- Wide format: `Country Name, 1999, 2000, 2005, ...` (auto melted to Year/Value)
+- Long format: `Country Name, Year, LiteracyRate, GDP_per_capita`
+- Minimum columns for core dashboard: `Country Name`, `LiteracyRate`, `GDP_per_capita`
+- Optional: `IncomeGroup` (auto synthesized from Cluster if missing)
+
+## Installation
+```bash
+git clone https://github.com/isolomon6/norp-education-inequality.git
+cd norp-education-inequality
+python -m venv .venv
+source .venv/Scripts/activate    # Windows PowerShell: .\.venv\Scripts\Activate.ps1
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+## Run Dashboard
+```bash
+python -m streamlit run dashboard/app.py
+# then open http://localhost:8501
+```
+
+Stop from sidebar “Stop Server” button or Ctrl+C in terminal.
+
+## Comparing Data
+1. Upload a single CSV: use “Compare Countries Within Same Dataset” to select two countries (e.g., France vs Germany).
+2. Upload two CSVs: use “Compare Two Different Datasets” to pick numeric columns and optionally filter by country. No assumptions about metric semantics.
+
+## Reproducibility
+- Run metadata JSON written to `results/runs/` (hash of dataset, git commit, environment, config).
+- Deterministic seed used for any stochastic operations.
+- Literacy values clipped at 100 to avoid skew from bad input.
+
+## Deployment Options
+### ngrok (temporary external URL)
+```bash
+streamlit run dashboard/app.py
+ngrok http 8501
+# share HTTPS tunnel URL
+```
+
+### Docker
+```dockerfile
+FROM python:3.11-slim
+WORKDIR /app
+COPY . .
+RUN pip install --no-cache-dir -r requirements.txt
+EXPOSE 8501
+CMD ["streamlit", "run", "dashboard/app.py", "--server.headless", "true", "--server.port", "8501"]
+```
+```bash
+docker build -t norp-dashboard .
+docker run -p 8501:8501 norp-dashboard
+```

@@ -1,0 +1,62 @@
+# ECE4180 Final Project - Magic Notes
+## Magic Notes Game made for Mbed
+
+## Project Overview:
+My project is an interactive standalone music memory game, inspired by rhythm games (DDR, Dance Dance Revolution, and Guitar hero) and MIDI controllers, implemented on the NXP LPC1768 development board using Mbed OS 6. The system features a capacitive touch keypad, RGB visual feedback via a uLCD screen, sound output through a speaker, and storage via a microSD card. The core gameplay requires the user to memorize and reproduce short musical sequences. Upon achieving a perfect score, a celebratory full-length .wav file (Rick Astley’s "Never Gonna Give You Up") is played as a fun reward.
+Additionally, the system supports multiple modes including a free play piano mode and a DDR-style mode using a navigation switch for rhythm-based arrow-matching gameplay.
+________________________________________
+ ## Component Descriptions:
+•	LPC1768 Microcontroller (mbed): It handles user input, sound generation, game logic, display output, and SD card interfacing.
+
+•	MPR121 Capacitive Touch Keypad: Used for detecting which "note" the user presses. Each of the 12 pads maps to a distinct tone and color.
+
+•	uLCD-144-G2 Display (via Mbed Library Collection): Visually shows instructions, note feedback, score results, and dynamic game animations.
+
+•	Speaker (AnalogOut p18): Generates musical tones during game and free play. Also plays back .wav audio files from the SD card.
+
+•	microSD Card with SparkFun Breakout: Stores the .wav file and optionally future assets video frames. Communicated via SPI and accessed using Mbed’s SDBlockDevice and FATFileSystem.
+
+•	5-Way Navigation Switch: Used in DDR mode for directional input. It emulates a game controller’s d-pad for simple input.
+
+•	Pushbutton (Exit): Used to exit Freeplay mode. Potentially could add another Pushbutton to record notes.
+________________________________________
+## Challenges and Solutions:
+•	Audio Playback Fuzziness: Initially, using AnalogOut to play .wav files resulted in fuzzy audio due to sample resolution and voltage inconsistencies. This was improved by resampling the .wav file to 8-bit PCM at 8kHz and normalizing volume with ffmpeg.
+
+•	Audio Volume: The Speaker audio in the beginning was very low due to the lack of power provided to the speaker. However, with the addition of a N-type transistor(2N 2904) the volume was increased.
+
+•	uLCD Compatibility: Adapting to the µLCD-144-G2 required sourcing and tweaking a third-party uLCD library compatible with Mbed OS 6. I originally wanted the animations on the screen to be video or GIFs of the music video’s associated with them, but the RAM on the mbed didn’t allow that along with the music.
+________________________________________
+## Real-World Embedded Systems Comparison:
+This project mimics elements found in real-world systems like electronic toys (e.g., Simon, musical keyboards), handheld consoles, and arcade rhythm machines. Unlike commercial systems, my implementation is open-source, modular, and serves as a learning platform for embedded design, multitasking, and hardware interaction.
+Similar to real systems, my project combines sensory input (touch), feedback (LEDs and sound), and persistent storage (SD card). However, it’s less robust in sound quality and lacks battery optimization or rugged casing expected in commercial devices.
+________________________________________
+## Future Improvements:
+With more time and resources, we would:
+•	Add multitasking (RTOS) to separate audio playback and UI updates.
+
+•	Implement MIDI file parsing and playback.
+
+•	Enable video play on the uLCD (frame-by-frame rendering from SD).
+
+•	Add volume control.
+
+•	Design a 3D-printed case for portability and protection.
+________________________________________
+## Libraries Used
+Bailey, D. C. (n.d.). uLCD.hpp [C++ library]. In MbedLibraryCollection (GitHub repository). https://github.com/danielcbailey/MbedLibraryCollection/tree/main/libraries 
+
+ARM Mbed. (n.d.). mpr121.h [C++ library]. Mbed OS. [https://os.mbed.com/components/MPR121/](https://github.com/BareConductive/mpr121)
+(Driver for the MPR121 capacitive touch sensor.)
+
+ARM Mbed. (n.d.). SDBlockDevice.h [C++ library]. Mbed OS. [https://os.mbed.com/docs/mbed-os/6.15/apis/sdblockdevice.html](https://os.mbed.com/docs/mbed-os/v6.16/apis/sdblockdevice.html)
+(Low-level block device interface for SPI SD card communication.)
+
+ARM Mbed. (n.d.). FATFileSystem.h [C++ library]. Mbed OS. [https://os.mbed.com/docs/mbed-os/6.15/apis/fatfilesystem.html](https://os.mbed.com/docs/mbed-os/v6.16/apis/fatfilesystem.html)
+(File system layer supporting FAT for SD card storage access.)
+
+ARM Mbed. (n.d.). rtos.h [C++ library]. Mbed OS. [https://os.mbed.com/docs/mbed-os/6.15/apis/rtos.html](https://os.mbed.com/docs/mbed-os/v6.16/apis/scheduling-concepts.html)
+(Real-Time Operating System API for multithreaded embedded applications.)
+
+## Schematic for Mbed
+![Final Project Circuit](Final_Project_Notes_Schematic_bb.jpg)

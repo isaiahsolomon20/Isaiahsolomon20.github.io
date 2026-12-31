@@ -1,0 +1,256 @@
+# dashboard/app.py
+import streamlit as st
+import pandas as pd
+import numpy as np
+from pathlib import Path
+
+# Plotly is optional in some environments; import defensively so the app can show
+# a friendly message rather than crash during module import.
+try:
+    import plotly.express as px
+    PX_AVAILABLE = True
+except Exception as _exc:
+    px = None
+    PX_AVAILABLE = False
+from pathlib import Path
+
+st.set_page_config(page_title="Education Inequality Dashboard", layout="wide")
+
+st.title("Education Inequality and Socioeconomic Indicators (NORP)")
+st.markdown("Explore the relationship between GDP per capita and literacy rates across countries.")
+
+COLUMN_ALIASES = {
+    "Country Name": ["Country", "Nation", "Entity", "CountryName"],
+    "Year": ["Year", "Time", "Date"],
+    "LiteracyRate": [
+        "Literacy rate (% of people ages 15 and above)",
+        "Adult literacy rate",
+        "Literacy",
+        "Literacy (%)",
+        "Literacy Rate"
+    ],
+    "GDP_per_capita": [
+        "GDP per capita (current US$)",
+        "GDP_pc",
+        "gdp_per_capita",
+        "GDP (per capita)",
+        "GDP per capita"
+    ],
+    "IncomeGroup": ["Income group", "Income_Group", "Region"]
+}
+
+
+def normalize_columns(df):
+    """Rename columns based on known aliases."""
+    new_cols = {}
+    for canonical, aliases in COLUMN_ALIASES.items():
+        for alt in aliases:
+            if alt in df.columns:
+                new_cols[alt] = canonical
+    df = df.rename(columns=new_cols)
+    return df
+
+def reshape_if_wide(df):
+    """Detect and melt wide-format time series into long format."""
+    year_cols = [c for c in df.columns if str(c).isdigit()]
+    if len(year_cols) > 0 and "Country Name" in df.columns:
+        df = df.melt(id_vars=["Country Name"], var_name="Year", value_name="Value")
+        if "Literacy" in " ".join(df.columns) or "literacy" in " ".join(df.columns):
+            df.rename(columns={"Value": "LiteracyRate"}, inplace=True)
+        else:
+            df.rename(columns={"Value": "GDP_per_capita"}, inplace=True)
+    return df
+
+# Load data (defensive)
+@st.cache_data
+def load_data():
+    """Try to load the processed CSV and return an empty DataFrame with a friendly
+    Streamlit error message if the file is missing or unreadable.
+    """
+
+    try:
+        processed_dir = Path(__file__).resolve().parent.parent / "data" / "processed"
+        cleaned_path = processed_dir / "clustered_countries_cleaned.csv"
+        data_path = processed_dir / "clustered_countries.csv"
+
+        # Prefer the cleaned file which includes IncomeGroup mapping.
+        if cleaned_path.exists():
+            df = pd.read_csv(cleaned_path)
+        elif data_path.exists():
+            df = pd.read_csv(data_path)
+        else:
+            st.error(f"Data file not found in: {processed_dir}\nPlease run the preprocessing notebooks to generate processed CSVs.")
+            return pd.DataFrame()
+
+        df = normalize_columns(df)
+        df = reshape_if_wide(df)
+        
+        # Coerce numeric columns and cap LiteracyRate at 100
+        if "LiteracyRate" in df.columns:
+            df["LiteracyRate"] = pd.to_numeric(df["LiteracyRate"], errors="coerce").clip(upper=100)
+        if "GDP_per_capita" in df.columns:
+            df["GDP_per_capita"] = pd.to_numeric(df["GDP_per_capita"], errors="coerce")
+
+        # If IncomeGroup is missing, try to synthesize a placeholder from Cluster so the
+        # dashboard can still run (user will see a warning and should prefer the cleaned CSV).
+        if "IncomeGroup" not in df.columns:
+            if "Cluster" in df.columns:
+                st.warning("`IncomeGroup` column not found — synthesizing `IncomeGroup` from `Cluster`.\n" \
+                           "This is a temporary placeholder. For correct income groups, use `clustered_countries_cleaned.csv`.")
+                df["IncomeGroup"] = df["Cluster"].apply(lambda c: f"Cluster_{int(c)}")
+            else:
+                st.warning("`IncomeGroup` column not found and `Cluster` unavailable — setting IncomeGroup='Unknown'.")
+                df["IncomeGroup"] = "Unknown"
+
+        return df
+    except Exception as exc:
+        st.error(f"Failed to load data: {exc}")
+        return pd.DataFrame()
+
+
+df = load_data()
+
+# If data isn't available or missing required columns, stop further execution with a helpful message.
+if df.empty:
+    st.stop()
+
+required_cols = ["GDP_per_capita", "LiteracyRate"]
+country_col = "Country Name" if "Country Name" in df.columns else "Country Code"
+if country_col not in df.columns:
+    st.error("CSV must include a country identifier (either 'Country Name' or 'Country Code').")
+    st.stop()
+
+
+# Sidebar filters
+st.sidebar.header("Filters")
+region_filter = st.sidebar.multiselect(
+    "Select Income Group(s)",
+    options=df["IncomeGroup"].unique(),
+    default=df["IncomeGroup"].unique()
+)
+
+filtered_df = df[df["IncomeGroup"].isin(region_filter)]
+
+# GDP vs Literacy scatter
+st.subheader("GDP per Capita vs Literacy Rate")
+if not PX_AVAILABLE:
+    st.error("Plotly is not installed in this environment. Install it with `pip install plotly` to see interactive charts.")
+    st.stop()
+
+fig1 = px.scatter(
+    filtered_df, x="GDP_per_capita", y="LiteracyRate",
+    color="IncomeGroup", size="GDP_per_capita",
+    hover_name="Country Name", trendline="ols"
+)
+st.plotly_chart(fig1, use_container_width=True)
+
+# Literacy by Group Bar Plot
+st.subheader("Average Literacy Rate by Income Group")
+group_df = filtered_df.groupby("IncomeGroup", as_index=False)["LiteracyRate"].mean()
+fig2 = px.bar(group_df, x="IncomeGroup", y="LiteracyRate", color="IncomeGroup", text_auto=".2f")
+st.plotly_chart(fig2, use_container_width=True)
+
+# Time Series
+st.subheader("Trend Over Time")
+st.info("Visualize literacy and GDP trends by year. If your processed data contains a 'Year' column we'll plot it; otherwise you can upload a historical CSV or view a demo.")
+st.info(
+    """
+**Upload a time-series CSV.**
+Supported formats include:
+- Long format: `Country Name, Year, LiteracyRate, GDP_per_capita`
+- Wide format (e.g., World Bank exports): `Country Name, 2000, 2005, ...`
+
+We'll automatically detect and reshape your data.
+"""
+)
+
+def reshape_if_wide(df):
+    """Detect and melt wide-format time series into long format."""
+    year_cols = [c for c in df.columns if str(c).isdigit()]
+    if len(year_cols) > 0 and "Country Name" in df.columns:
+        df = df.melt(id_vars=["Country Name"], var_name="Year", value_name="Value")
+        # Try to assign Value to the right metric if we can detect the indicator
+        if "Literacy" in " ".join(df.columns) or "literacy" in " ".join(df.columns):
+            df.rename(columns={"Value": "LiteracyRate"}, inplace=True)
+        else:
+            df.rename(columns={"Value": "GDP_per_capita"}, inplace=True)
+    return df
+
+# Helper to detect year column
+def detect_year_col(df):
+    for col in df.columns:
+        if col.lower() == "year":
+            return col
+    return None
+
+year_col = detect_year_col(df)
+
+uploaded = None
+if year_col is None:
+    st.info("No Year column found in the loaded dataset.")
+    uploaded = st.file_uploader("Upload a time-series CSV (columns: Country Name, Year, LiteracyRate, GDP_per_capita)", type=["csv"])
+    if uploaded is not None:
+        try:
+            ts_df = pd.read_csv(uploaded)
+            ts_df = normalize_columns(ts_df)
+            df = normalize_columns(df)          
+            year_col = detect_year_col(ts_df)
+            if year_col is None:
+                st.error("Uploaded CSV does not contain a 'Year' column. Please include it.")
+                ts_df = None
+        except Exception as exc:
+            st.error(f"Failed to read uploaded file: {exc}")
+            ts_df = None
+    else:
+        ts_df = None
+else:
+    ts_df = df.copy()
+
+if ts_df is not None and year_col is not None:
+    ts_df[year_col] = pd.to_numeric(ts_df[year_col], errors="coerce")
+    metric = st.selectbox("Metric to plot", ["LiteracyRate", "GDP_per_capita"], index=0)
+    view_by = st.radio("View by", ["Country", "Income Group"], horizontal=True)
+
+    if view_by == "Country":
+        countries = sorted(ts_df["Country Name"].dropna().unique())
+        country = st.selectbox("Select country", countries)
+        subset = ts_df[ts_df["Country Name"] == country].sort_values(year_col)
+        if subset.empty:
+            st.warning(f"No time-series rows found for {country}.")
+        else:
+            fig = px.line(subset, x=year_col, y=metric, markers=True, title=f"{metric} over time — {country}")
+            st.plotly_chart(fig, use_container_width=True)
+
+    else:
+        groups = sorted(ts_df["IncomeGroup"].dropna().unique())
+        group = st.selectbox("Select income group", groups)
+        gsub = ts_df[ts_df["IncomeGroup"] == group]
+        if gsub.empty:
+            st.warning(f"No rows for income group {group}.")
+        else:
+            agg = gsub.groupby(year_col, as_index=False)[metric].mean().sort_values(year_col)
+            fig = px.line(agg, x=year_col, y=metric, markers=True, title=f"{metric} over time — {group} (mean)")
+            st.plotly_chart(fig, use_container_width=True)
+
+else:
+    st.info("You can upload a CSV with historical data, or view a synthetic demo below.")
+    if st.button("Show demo trends"):
+        # Build a small synthetic demo: mean per IncomeGroup with small year range
+        years = np.arange(2015, 2021)
+        demo_rows = []
+        groups = df["IncomeGroup"].dropna().unique() if "IncomeGroup" in df.columns else ["Unknown"]
+        for g in groups:
+            base = df.loc[df["IncomeGroup"] == g, "LiteracyRate"].dropna()
+            base_val = float(base.mean()) if not base.empty else 70.0
+            for y in years:
+                # small upward trend
+                val = base_val + (y - years[0]) * 0.5 + np.random.normal(scale=0.5)
+                demo_rows.append({"IncomeGroup": g, "Year": int(y), "LiteracyRate": val})
+        demo_df = pd.DataFrame(demo_rows)
+        # Plot all groups
+        fig = px.line(demo_df, x="Year", y="LiteracyRate", color="IncomeGroup", markers=True,
+                      title="Demo: Literacy rate trends by IncomeGroup (synthetic)")
+        st.plotly_chart(fig, use_container_width=True)
+
+st.markdown("---")
+st.caption("NORP Education Inequality Dashboard | Powered by Streamlit & Plotly")
