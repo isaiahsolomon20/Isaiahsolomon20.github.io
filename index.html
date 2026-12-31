@@ -262,7 +262,7 @@ footer{padding:16px max(5vw,18px);font-size:15px;color:var(--soft)}
 <div class="acts"><button class="btn main" id="copy" type="button" aria-live="polite">Copy email</button><a class="btn" href="https://www.linkedin.com/in/isaiah-solomon-a25871258/">LinkedIn</a><a class="btn" href="https://github.com/isaiahsolomon20">GitHub</a><a class="btn" data-resume hidden href="resume.pdf">Download resume</a></div></div>
 </div></section>
 </main>
-<footer><div class="in"><span>Isaiah Solomon, 2026</span><button type="button" id="light">Pause moving light</button></div></footer>
+<footer><div class="in"><span>Isaiah Solomon, 2026</span><button type="button" id="light" style="display:none">Pause moving light</button></div></footer>
 
 <script>
 {
@@ -285,7 +285,7 @@ fetch('resume.pdf',{method:'HEAD'}).then(r=>{
 // Circuit background, left side only: a plain 2-to-1 multiplexer (two inputs from below, one output going up) beside one trace that passes it by.
 // The dot on its side is the select. It turns on or off just before the light reaches an input, and stays as it is when the light takes the passing trace.
 {
-const cv=document.getElementById('board'),c=cv.getContext('2d'),under=document.createElement('canvas'),btn=document.getElementById('light');
+const cv=document.getElementById('board'),c=cv.getContext('2d'),under=document.createElement('canvas');
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 const TAIL=420,SPEED=290,COPPER='#d6a066',TRACE='rgba(214,160,102,.42)';
 let W=0,H=0,D=1,G=0,routes=[],order=[],m={},turn=0,sel=0,glow=0,head=0,last=0,on=!still.matches;
@@ -343,9 +343,7 @@ function tick(t){
 }
 const run=()=>{last=performance.now();requestAnimationFrame(tick)};
 build();draw();if(on)run();
-if(still.matches)btn.hidden=true;
-btn.addEventListener('click',()=>{on=!on;btn.textContent=on?'Pause moving light':'Start moving light';if(on)run()});
-still.addEventListener('change',()=>{on=!still.matches;btn.hidden=still.matches;btn.textContent='Pause moving light';draw();if(on)run()});
+still.addEventListener('change',()=>{on=!still.matches;draw();if(on)run()});
 addEventListener('resize',()=>{if(innerWidth!==W||Math.abs(cv.clientHeight-H)>2){const k=head/routes[order[turn]].L;build();head=k*routes[order[turn]].L;draw()}});
 }
 </script>
