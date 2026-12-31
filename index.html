@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Isaiah Solomon portfolio</title>
+<meta name="description" content="Isaiah Solomon, Computer Engineering graduate from Georgia Tech. C++ firmware, Python and computer vision. Seeking a full-time embedded, robotics or machine learning role.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Isaiah Solomon, Computer Engineer">
+<meta property="og:description" content="Georgia Tech Computer Engineering graduate. C++ firmware, Python and computer vision on real hardware.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23135a63'/%3E%3Cpath d='M7 12V7h5M20 7h5v5M25 20v5h-5M12 25H7v-5' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ff6a45'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2226);--ink:light-dark(#12282c,#eaf3f3);--soft:light-dark(#46605f,#a9c1c2);--line:light-dark(#c9d8d8,#2b4a4f);--pale:light-dark(#e4f0ef,#12343a);--wall:#135a63;--red:#ff6a45;--oak:#e2b987;--link:light-dark(#0d5a66,#8fd6dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Familjen Grotesk","Hanken Grotesk",system-ui,sans-serif;font-weight:700;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:clamp(30px,4vw,44px)}h3{font-size:22px;line-height:1.2}
+p{margin:0;max-width:66ch}a{color:var(--link);text-underline-offset:3px}
+ul{margin:0;padding:0;list-style:none}
+.band{padding:clamp(48px,7vw,96px) max(5vw,18px)}.in{max-width:1180px;margin:auto}
+.soft{color:var(--soft)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:4px;font-weight:700;text-decoration:none;border:2px solid #fff;color:#fff;background:none;font:700 16px "Hanken Grotesk",system-ui,sans-serif;cursor:pointer}
+.btn.main{background:#fff;color:#0e464e}.btn[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:var(--wall);color:#fff}
+.hero a{color:#fff}
+.hero nav{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center;padding:14px max(5vw,18px);max-width:1340px;margin:auto}
+.hero nav b{margin-right:auto;font:700 19px "Familjen Grotesk",sans-serif}
+.hero nav a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500}.hero nav a:hover{text-decoration:underline}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:stretch;max-width:1340px;margin:auto;padding:0 max(5vw,18px) 48px}
+.say{align-self:center;padding:16px 0}
+h1{font-size:clamp(35px,4.3vw,56px)}
+.say p{margin:20px 0 26px;font-size:18px;max-width:44ch}
+.acts{display:flex;flex-wrap:wrap;gap:12px}
+.lead{margin:0}.hero .lead img{display:block;width:100%;height:min(62vh,560px);min-height:400px;object-fit:cover;object-position:60% 40%;border:0;border-radius:6px}.hero .lead figcaption{color:#cfe3e4}
+.hero .btn.main{color:#0e464e}
+.facts{background:#0c3f46;color:#fff}
+.facts ul{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 32px;max-width:1340px;margin:auto;padding:22px max(5vw,18px)}
+.facts b{display:block;font-size:17px;line-height:1.3}.facts span{color:#bfd9da;font-size:15px}
+@media(max-width:820px){.top{grid-template-columns:minmax(0,1fr);padding-bottom:28px}.hero .lead img{height:auto;min-height:0;aspect-ratio:1}.facts ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.hero nav{justify-content:space-between;gap:0 12px}.hero nav b{width:100%}}
+</style>
+<header class="hero">
+<nav aria-label="Main"><b>Isaiah Solomon</b><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#background">Background</a><a href="#contact">Contact</a></nav>
+<div class="top">
+<div class="say">
+<h1>Isaiah Solomon makes software work on real hardware</h1>
+<p>Computer Engineering graduate from Georgia Tech. I write C++ firmware and Python, and I am looking for a full-time embedded software, robotics or machine learning role.</p>
+<div class="acts"><a class="btn main" href="#contact">Contact me</a><a class="btn" href="#projects">See projects</a><a class="btn" data-resume hidden href="resume.pdf">Download resume</a></div>
+</div>
+<figure class="lead"><img src="images/dogcar-with-dogs.jpg" width="780" height="790" alt="DogCar, an orange four-wheeled robot car, on a wood floor with two curly-haired dogs beside it"><figcaption>DogCar, the robot car I built, with two of my dogs</figcaption></figure>
+</div>
+</header>
+<section class="facts" aria-label="At a glance"><ul>
+<li><b>B.S. Computer Engineering</b><span>Georgia Tech, December 2026</span></li>
+<li><b>Available January 2027</b><span>Full-time</span></li>
+<li><b>U.S. citizen</b><span>Willing to obtain a security clearance</span></li>
+<li><b>Metro Atlanta</b><span>Open to relocating</span></li>
+</ul></section>
+
+<main>
+<style>
+.dc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px clamp(28px,5vw,72px);align-items:start}
+.dc p+p{margin-top:14px}
+.meta{color:var(--soft);font-size:15.5px;margin:10px 0 0}
+.flow{margin-top:44px;display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);align-items:stretch}
+.node{background:var(--pale);padding:24px 26px;border-radius:6px}
+.node ul{margin-top:12px;display:grid;gap:7px;font-size:16px}
+.wire{display:flex;flex-direction:column;justify-content:center;gap:26px;text-align:center;font-size:14.5px;line-height:1.3;padding:16px 10px}
+.wire svg{width:100%;height:14px;display:block;margin-top:6px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 40px;margin-top:40px;border-top:3px solid var(--ink);padding-top:20px}
+.nums b{display:block;font:700 clamp(30px,4vw,46px)/1.05 "Familjen Grotesk",sans-serif}
+.nums span{font-size:16px;color:var(--soft)}
+.duo{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(0,1fr);gap:26px;margin-top:44px}.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-top:44px}.four img{aspect-ratio:1;object-fit:cover}.four .cad img{object-fit:contain;padding:12px}
+@media(max-width:820px){.dc{grid-template-columns:minmax(0,1fr)}.flow{grid-template-columns:minmax(0,1fr)}.wire{flex-direction:row}.wire div{flex:1}}
+@media(max-width:820px){.four{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}}
+@media(max-width:560px){.nums,.duo{grid-template-columns:minmax(0,1fr)}.duo figure+figure{width:70%}}
+</style>
+<section class="band" id="projects"><div class="in">
+<div class="dc">
+<div><h2>DogCar: a robot car that finds my pets</h2><p class="meta">Solo project for Prototyping Intelligent Devices (CS 3651) at Georgia Tech, Fall 2025. Final grade: A.</p></div>
+<div><p>I wanted to know what my pets were doing when I was not home, so I built a car that streams video, patrols on its own and even drops treats. Then came the hard part: its small processor could not also run an AI model, and my budget was tight.</p><p>So I split the job. The car handles driving. A laptop handles vision and tells the car when it sees a pet.</p></div>
+</div>
+<div class="duo">
+<figure><img src="images/dogcar-build.jpg" loading="lazy" width="1500" height="1016" alt="The assembled DogCar with an orange 3D-printed shell, a blue dog-head camera housing and a gray treat dispenser"><figcaption>The finished build, with the shell, dog-head camera housing and treat dispenser I designed and 3D printed</figcaption></figure>
+<figure><img src="images/dogcar-controls.jpg" loading="lazy" width="533" height="811" alt="Dark web page with buttons for camera, autonomous mode, photos and treats, a joystick and a speed slider"><figcaption>The control page, served by the car itself</figcaption></figure>
+</div>
+<div class="flow">
+<div class="node"><h3>On the car: C++ on an ESP32</h3><ul><li>Motor control with manual and patrol modes</li><li>Ultrasonic sensing that stops the car, backs it up and turns it</li><li>Live camera stream, photos and a web joystick</li><li>Treat dispenser servo, and a buzzer for when a pet is found</li></ul></div>
+<div class="wire"><div>Live video over Wi-Fi<svg viewBox="0 0 130 14" preserveAspectRatio="none" aria-hidden="true"><path d="M0 7h122M114 1l8 6-8 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></div><div>Pet found, sound buzzer<svg viewBox="0 0 130 14" preserveAspectRatio="none" aria-hidden="true"><path d="M130 7H8M16 1L8 7l8 6" fill="none" stroke="#ff6a45" stroke-width="2.5"/></svg></div></div>
+<div class="node"><h3>On the laptop: Python and YOLOv11</h3><ul><li>Reads the car's video stream with OpenCV</li><li>Runs the detection model I fine-tuned</li><li>Sends the result back to the car</li><li>Reconnects by itself when the video drops</li></ul></div>
+</div>
+<div class="nums"><div><b>705 images</b><span>of my own pets, all labeled by me</span></div><div><b>4 pets</b><span>the model learned to tell apart: three dogs and a cat</span></div><div><b>150 epochs</b><span>of fine-tuning on a YOLOv11 model</span></div></div>
+<div class="four">
+<figure><img src="images/dogcar-label-stairs.jpg" loading="lazy" alt="A dog and a cat on carpeted stairs, each outlined with a colored label box"><figcaption>One of the training photos I labeled</figcaption></figure>
+<figure><img src="images/dogcar-label-bed.jpg" loading="lazy" alt="A dog on a bed and a cat on a blanket, each inside a colored label box"><figcaption>Two pets in one frame, in low light</figcaption></figure>
+<figure class="cad"><img src="images/dogcar-head-cad.jpg" loading="lazy" alt="3D model of a round dog head with ears and a snout"><figcaption>Camera housing, modeled in Onshape</figcaption></figure>
+<figure class="cad"><img src="images/dogcar-treat-cad.jpg" loading="lazy" alt="3D model of a box-shaped treat dispenser with a flat door"><figcaption>Treat dispenser with a servo-driven door</figcaption></figure>
+</div>
+<p style="margin-top:30px"><b>What I learned:</b> keep real-time control on the small processor and move heavy computing elsewhere. Recognition still needs many more photos to be reliable, and Wi-Fi video adds a noticeable delay. Those are the first two things I would improve.</p><p class="meta">Built on a Freenove car kit, which supplied the chassis, motors and motor driver code.</p>
+</div></section>
+
+<style>
+.pale{background:var(--pale)}
+.row{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px clamp(28px,5vw,72px);align-items:center}
+.row.flip{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.row h2,.wide h2{font-size:clamp(27px,3.1vw,38px)}
+.row li,.wide li{padding:10px 0;border-top:1px solid var(--line)}.row ul{margin-top:18px}
+figure{margin:0}figure img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid var(--line);background:#fff}
+figcaption{margin-top:9px;font-size:15px;line-height:1.4;color:var(--soft)}
+.wide{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px clamp(28px,5vw,72px);align-items:start}
+.pics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;margin-top:40px}
+.pics img{aspect-ratio:4/3;object-fit:cover}
+.pics .big{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:26px;align-items:center}.pics .cad img{object-fit:contain}.pics .big img{aspect-ratio:auto;object-fit:contain}.pics .big figcaption{font-size:17px;margin:0;color:var(--ink)}
+@media(max-width:820px){.row,.row.flip,.wide{grid-template-columns:minmax(0,1fr)}.row.flip figure{order:-1}}
+@media(max-width:620px){.pics,.pics .big{grid-template-columns:minmax(0,1fr)}.pics .big{gap:9px}}
+</style>
+<section class="band pale"><div class="in row">
+<figure><img src="images/magic-notes-wiring.jpg" loading="lazy" alt="Wiring diagram: an LPC1768 board on a breadboard connected to a touch keypad, color screen, speaker, navigation switch and microSD reader"><figcaption>My wiring diagram: LPC1768, touch keypad, screen, speaker, navigation switch and microSD card</figcaption></figure>
+<div><h2>Magic Notes: a touch-pad music memory game</h2>
+<p class="meta">Solo final project for Embedded Systems Design (ECE 4180). C++ on an NXP LPC1768 with Mbed OS 6.</p>
+<ul>
+<li>Players hear a short tune, then repeat it on a 12-key touch pad. There is also a free-play piano and an arrow-matching rhythm game.</li>
+<li>Connects four kinds of hardware interface: I2C for the keypad, SPI for the memory card, serial for the screen and a DAC for sound.</li>
+<li>Plays the reward song on its own thread while the screen animates.</li>
+<li><b>Problems solved:</b> cleaned up fuzzy audio by converting songs to 8-bit, 8 kHz files, and raised the speaker volume with a transistor stage.</li>
+</ul></div>
+</div></section>
+
+<section class="band"><div class="in">
+<div class="wide">
+<div><h2>Predicting a room's shape from sound</h2>
+<p class="meta">Three-person team, AI for Engineering (ECE 4803), Fall 2026. Final grade: A.</p>
+<p style="margin-top:16px">Cameras and laser scanners struggle in smoke or darkness. We tested whether a laptop's speaker and microphone could reveal a room's walls, floor and ceiling, using a physics-informed neural network in PyTorch.</p></div>
+<ul>
+<li>With a teammate, I captured sound recordings and scan photos in 11 real rooms. Public datasets brought the total to 30 rooms and 178 measurements.</li>
+<li>I helped research the network architecture, clean up the 3D models in Blender and present the work. My teammates wrote and trained the model.</li>
+<li><b>What we found:</b> adding a light physics term beat purely supervised training on three of four model versions.</li>
+</ul>
+</div>
+<div class="pics">
+<figure><img src="images/room-photo.jpg" loading="lazy" alt="A small meeting room with a table, chairs, a wall screen and a whiteboard"><figcaption>One of the rooms we measured</figcaption></figure>
+<figure><img src="images/room-scan.jpg" loading="lazy" alt="Colorful 3D mesh of a room corner with a table and chairs"><figcaption>A 3D scan used as the true room shape</figcaption></figure>
+<figure><img src="images/room-microphone.jpg" loading="lazy" alt="An ESP32 board wired to a small round microphone"><figcaption>Our first recorder, an ESP32 and microphone. It distorted high frequencies, so we switched to laptop recording.</figcaption></figure>
+<figure class="big"><img style="padding:10px" src="images/room-prediction.jpg" loading="lazy" alt="Top-down and 3D plots comparing a predicted room outline with the true outline"><figcaption>One of our closer results, on a room the model had never seen. The dashed line is the real room and the solid line is the prediction. Not every room came out this well.</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band pale"><div class="in">
+<div class="wide">
+<div><h2>BellBot: a luggage robot for senior design</h2>
+<p class="meta">Six-student team, two semesters, 2026. I was fabrication and manufacturing lead and documentation coordinator. Grade: A both semesters.</p>
+<p style="margin-top:16px">BellBot is a self-driving luggage cart for hotels that cannot afford a full bellhop staff. I worked on the hardware: designing parts in CAD, 3D printing them and building the robot's body.</p></div>
+<ul>
+<li>Built the full-size body: an aluminum extrusion frame, wood platform and PVC top rails.</li>
+<li>When a machining quote for the railing came in too high, switched to PVC pipe and designed 3D-printed connectors to join it.</li>
+<li>Designed the luggage-cart top for the small prototype that drove at the expo.</li>
+<li>Kept a 36-page engineering design notebook covering plans, measurements, sketches and builds.</li>
+</ul></div>
+<div class="pics">
+<figure><img src="images/bellbot-connectors.jpg" loading="lazy" alt="White and gray 3D-printed pipe connectors laid out on a desk beside a small screen in a printed holder"><figcaption>The 3D-printed pipe connectors</figcaption></figure>
+<figure><img style="object-position:50% 8%" src="images/bellbot-rails.jpg" loading="lazy" alt="Black pipe railing with a peaked top standing on a garage floor"><figcaption>The full-size top rails, cut and assembled</figcaption></figure>
+<figure class="cad"><img src="images/bellbot-cad.jpg" loading="lazy" alt="Exploded 3D model of the small cart top with arched rails, connectors and a tilted screen holder"><figcaption>My CAD model of the small cart top</figcaption></figure>
+<figure class="big"><img src="images/bellbot-expo.jpg" loading="lazy" alt="The small BellBot prototype inside a black-walled test course at the expo, with the full-size cart on display at the left"><figcaption><b>Senior Design Expo, December 2026.</b> Visitors used their phones to send the small prototype to rooms on our test course. The full-size robot, at left, was a static display because its 3D-printed swerve gears had too much friction to run reliably. The lesson I took: prove one drive module before building four.</figcaption></figure>
+</div>
+</div></section>
+
+<section class="band"><div class="in row">
+<figure><img src="images/dashboard.jpg" loading="lazy" alt="Dashboard bar chart of average literacy rate by income group, from 56.67 percent for low income to 96.93 percent for high income"><figcaption>The running dashboard, with filters for each income group</figcaption></figure>
+<div><h2>Literacy and income dashboard</h2>
+<p class="meta">Solo coursework project, Georgia Tech, Fall 2025. Python, Streamlit, scikit-learn, XGBoost and Docker.</p>
+<ul>
+<li>Uses World Bank figures for 87 countries and regions to study how literacy relates to GDP.</li>
+<li>Reads uploaded data in several layouts, checks it, and lets people compare countries or whole datasets.</li>
+<li>An ANOVA test showed literacy differs significantly across income groups (F = 12.5, p &lt; 0.001). The write-up treats this as an association, not proof of cause.</li>
+</ul></div>
+</div></section>
+
+<style>
+.sk{background:var(--wall);color:#fff}
+.sk dl{margin:32px 0 0}.sk dl div{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,5fr) minmax(0,5fr);gap:4px 32px;padding:18px 0;border-top:1px solid #4b8790}
+.sk dt{font:700 21px/1.25 "Familjen Grotesk",sans-serif}.sk dd{margin:0}.sk dd+dd{color:#c9e0e1}
+@media(max-width:820px){.sk dl div{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band sk" id="skills"><div class="in"><h2>Skills, and where I used them</h2>
+<dl>
+<div><dt>Programming</dt><dd>C++, C, Python, Java, C#, VHDL</dd><dd>C++ for DogCar and Magic Notes, Python for DogCar's vision program and the dashboard</dd></div>
+<div><dt>Embedded systems</dt><dd>ESP32, LPC1768, Arduino, Mbed OS, threads, I2C, SPI, serial, sensors and motor control</dd><dd>DogCar and Magic Notes</dd></div>
+<div><dt>AI and data</dt><dd>YOLOv11, OpenCV, scikit-learn, XGBoost, pandas</dd><dd>Pet detection in DogCar, modeling in the dashboard</dd></div>
+<div><dt>Digital design and simulation</dt><dd>Quartus, ModelSim, LTspice</dd><dd>Circuit and VHDL coursework</dd></div>
+<div><dt>Lab and fabrication</dt><dd>Oscilloscopes, multimeters, power supplies, soldering, Autodesk CAD, Onshape, Blender, 3D printing</dd><dd>Hardware labs, DogCar and BellBot</dd></div>
+<div><dt>Development tools</dt><dd>Git, Docker, Linux, Windows</dd><dd>Daily work, plus the dashboard's container</dd></div>
+</dl></div></section>
+
+<style>
+.bg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px clamp(28px,6vw,88px)}
+.bg article{border-top:3px solid var(--ink);padding-top:18px;margin-top:26px}.bg article p{margin-top:8px}
+@media(max-width:820px){.bg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="background"><div class="in bg">
+<div><h2>Education</h2>
+<article><h3>Georgia Institute of Technology</h3><p class="meta">B.S. in Computer Engineering, August 2022 to December 2026</p>
+<p><b>A grades in</b> Embedded Systems, Prototyping Intelligent Devices, AI for Engineering, Statistics, and both semesters of senior design.</p></article></div>
+<div><h2>Work alongside school</h2>
+<article><h3>Amazon Flex</h3><p class="meta">Delivery driver, independent contractor. Atlanta, summer 2026 to present</p><p>About 30 packages per route, 10 to 20 hours a week, while finishing my degree.</p></article>
+<article><h3>Publix</h3><p class="meta">Part-time, until July 2024</p><p>Worked 20 hours a week through my first two years of engineering school.</p></article></div>
+</div></section>
+
+<style>
+.end{background:var(--oak);color:#26180a}
+.end .in{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:28px clamp(28px,5vw,72px);align-items:center}
+.end p{margin-top:14px}.end a{color:#26180a}
+.mail{font:700 clamp(20px,2.6vw,30px)/1.2 "Familjen Grotesk",sans-serif;overflow-wrap:anywhere}
+.end .acts{margin-top:20px}.end .btn{border-color:#26180a;color:#26180a}.end .btn.main{background:#26180a;color:#fff}
+footer{padding:22px max(5vw,18px);font-size:15px;color:var(--soft)}
+@media(max-width:820px){.end .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band end" id="contact"><div class="in">
+<div><h2>Hiring for embedded, robotics or machine learning?</h2><p>I can start in January 2027 and will relocate for the right role. Email is the fastest way to reach me.</p></div>
+<div><a class="mail" href="mailto:isaiahsolomon2020@gmail.com">isaiahsolomon2020@gmail.com</a>
+<div class="acts"><button class="btn main" id="copy" type="button" aria-live="polite">Copy email</button><a class="btn" href="https://www.linkedin.com/in/isaiah-solomon-a25871258/">LinkedIn</a><a class="btn" href="https://github.com/isaiahsolomon20">GitHub</a><a class="btn" data-resume hidden href="resume.pdf">Download resume</a></div></div>
+</div></section>
+</main>
+<footer><div class="in">Isaiah Solomon, 2026</div></footer>
+
+<script>
+{
+const copy=document.getElementById('copy');
+copy.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText('isaiahsolomon2020@gmail.com');copy.textContent='Email copied'}
+  catch{copy.textContent='Select the address above to copy'}
+  setTimeout(()=>copy.textContent='Copy email',2500);
+});
+// Add resume.pdf next to this file and the resume buttons appear.
+fetch('resume.pdf',{method:'HEAD'}).then(r=>{
+  if(r.ok&&/pdf/.test(r.headers.get('content-type')||''))document.querySelectorAll('[data-resume]').forEach(a=>a.hidden=false);
+}).catch(()=>{});
+}
+</script>
+</body>
+</html>
